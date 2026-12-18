@@ -43,13 +43,13 @@ code{background:var(--pri2);padding:1px 6px;border-radius:5px;font-family:ui-mon
 table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:3px 10px}
 .edw{position:relative;height:310px;background:var(--code);border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .ed,pre.hl{position:absolute;inset:0;margin:0;width:100%;height:100%;font:16px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:0;border-radius:0;tab-size:4;white-space:pre;letter-spacing:0;word-spacing:0}
-.ed{-webkit-appearance:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--gold);resize:none;overflow:auto;outline:none;z-index:1}
+.ed{overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-appearance:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--gold);resize:none;overflow:auto;outline:none;z-index:1}
 pre.hl{background:none;color:var(--codeink);overflow:hidden;pointer-events:none;-webkit-user-select:none;user-select:none}
 .edw:focus-within{border-color:var(--gold)}
 .hl .m{color:#7c85b8;font-style:italic}.hl .s{color:#9be28a}.hl .p{color:#ffd166}.hl .k{color:#ff8fb1}.hl .n{color:#7fd6ff}.hl .f{color:#b9a6ff}.hl .e{color:#ffb86b}
 .hl .er{text-decoration:underline wavy #ff4d5e;text-decoration-skip-ink:none;text-underline-offset:3px;background:rgba(255,77,94,.2)}
 .errs{color:var(--ng);font-size:14px;margin:6px 0 0}
-.right.typ{position:fixed;z-index:35;background:var(--bg);padding:8px 14px;display:flex;flex-direction:column;overflow:hidden}
+.right.typ{overscroll-behavior:contain;position:fixed;z-index:35;background:var(--bg);padding:8px 14px;display:flex;flex-direction:column;overflow:hidden}
 .right.typ .box{margin-bottom:8px;padding:6px 14px}
 .right.typ #ms{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 14px}
 .right.typ #ms p{display:inline;margin:0}
@@ -278,9 +278,13 @@ function run(i,k){
  let err=bal(n)||(/int main ?\( ?(void)? ?\)/.test(n)?"":"int main(void) { … } が見つからないよ");
  if(!err)for(const[r,h]of s.c)if(!r.test(n)){err=h;break}
  if(err){const w=$(".edw");w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake");
-  $("#msg").innerHTML=`<div class=exp>❌ ${esc(err)}</div>`;return}
+  const r=cRun(code,""),co=$("#co");
+  co.style.color=r.err?"#ff8a95":"";
+  co.textContent=/まだ使えません/.test(r.err||"")?"（このミッションは書き方のチェックのみです）":((r.out+(r.err?(r.out&&!r.out.endsWith("\n")?"\n":"")+"⚠ "+r.err:""))||"（出力なし）");
+  $("#msg").innerHTML=`<div class=exp>❌ ${esc(err)}<br><small>↑ 今のコードの実行結果です</small></div>`;
+  setTimeout(()=>co.scrollIntoView({block:"center",behavior:"smooth"}),250);return}
  const o=s.o===undefined?sim(n):typeof s.o==="function"?s.o():s.o;
- typeOut($("#co"),o);setTimeout(()=>$("#co").scrollIntoView({block:"center",behavior:"smooth"}),300);
+ $("#co").style.color="";typeOut($("#co"),o);setTimeout(()=>$("#co").scrollIntoView({block:"center",behavior:"smooth"}),300);
  const key=i+"_"+k,first=!S.sd[key],before=lvl();
  if(first){S.sd[key]=1;S.xp+=15;S.streak++;float($("#run"),"+15 XP")}
  save();$("#hh").innerHTML=hud();confetti(first?150:60);
@@ -335,6 +339,15 @@ function lint(t){
   if(!new RegExp("#include\\s*<"+h+"\\.h>").test(t)){const m=new RegExp("\\b("+w+")\\s*\\(").exec(code);if(m)add(m.index,m.index+m[1].length,"#include <"+h+".h> が必要かも")}});
  return E.sort((a,b)=>a.a-b.a)}
 const KEYS=["{","}","(",")","[","]",'"',"'",";","\\n","\\","=","+","-","*","/","%","&","<",">","!",",","#","|","."];
+function mv(t,d){const v=t.value;let s=t.selectionStart,e=t.selectionEnd;
+ if(d==="L"){s=s===e?Math.max(0,s-1):s;e=s}
+ else if(d==="R"){e=s===e?Math.min(v.length,e+1):e;s=e}
+ else{const ls=v.lastIndexOf("\n",s-1)+1,col=s-ls;
+  if(d==="U"){if(ls===0)s=0;else{const ps=ls>=2?v.lastIndexOf("\n",ls-2)+1:0;s=Math.min(ps+col,ls-1)}}
+  else{const le=v.indexOf("\n",s);if(le<0)s=v.length;else{const ne=v.indexOf("\n",le+1),nl=ne<0?v.length:ne;s=Math.min(le+1+col,nl)}}
+  e=s}
+ t.setSelectionRange(s,e)}
+document.addEventListener("touchmove",e=>{if(document.querySelector(".right.typ")&&!e.target.closest(".ed"))e.preventDefault()},{passive:false});
 function kbInit(ta){
  const kb=$("#kb"),v=window.visualViewport;
  const place=()=>{kb.style.top=((v?v.offsetTop+v.height:innerHeight)-52)+"px";kb.style.left=(v?v.offsetLeft:0)+"px";kb.style.width=(v?v.width:innerWidth)+"px"};
@@ -342,9 +355,9 @@ function kbInit(ta){
   const r=$(".right"),vw=v?v.width:innerWidth,wide=vw>=860;
   r.classList.add("typ");r.style.top=(v?v.offsetTop:0)+"px";r.style.height=((v?v.height:innerHeight)-52)+"px";r.style.left=(v?v.offsetLeft:0)+(wide?vw/2:0)+"px";r.style.width=(wide?vw/2:vw)+"px"};
  if(!kb.dataset.i){kb.dataset.i=1;
-  kb.innerHTML=`<button class=run data-k=RUN>▶実行</button><button data-k=TAB>Tab</button>`+KEYS.map(k=>`<button data-k="${k.replace(/"/g,"&quot;")}">${k.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</button>`).join("");
+  kb.innerHTML=`<button class=run data-k=RUN>▶実行</button><button data-k=L>←</button><button data-k=R>→</button><button data-k=U>↑</button><button data-k=D>↓</button><button data-k=TAB>Tab</button>`+KEYS.map(k=>`<button data-k="${k.replace(/"/g,"&quot;")}">${k.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</button>`).join("");
   kb.onmousedown=e=>e.preventDefault();
-  kb.onclick=e=>{const b=e.target.closest("button"),t=$("#ed");if(!b||!t)return;const k=b.dataset.k;if(k==="RUN")$("#run").click();else t._t(k==="TAB"?"    ":k)};
+  kb.onclick=e=>{const b=e.target.closest("button"),t=$("#ed");if(!b||!t)return;const k=b.dataset.k;if(k==="RUN")$("#run").click();else if(/^[LRUD]$/.test(k))mv(t,k);else t._t(k==="TAB"?"    ":k)};
   if(v){v.addEventListener("resize",()=>{if(kb.classList.contains("on")){place();setTimeout(fit,50)}});v.addEventListener("scroll",()=>{if(kb.classList.contains("on")){place();fit()}})}}
  ta.addEventListener("focus",()=>{kb.classList.add("on");place();fit();setTimeout(()=>{place();fit()},350)});
  ta.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==ta){kb.classList.remove("on");const w=$(".edw"),r=$(".right");if(w)w.style.height="";if(r){r.classList.remove("typ");r.removeAttribute("style")}}},150))}
