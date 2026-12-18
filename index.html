@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Cをつくって覚えよう</title>
+<meta name="claude:search" content="C言語を完全な初心者から応用まで学べるサイト。自分でコードを打って実行チェックするミッション形式で、括弧の自動補完つきエディタ、紙吹雪やXPの演出あり。サイコロ、FizzBuzz、数当て、おみくじを作る。iPad横画面向けの2画面レイアウト。">
+<style>
+:root{--bg:#f5f7ff;--card:#fff;--ink:#14183a;--sub:#5a6088;--line:#dfe3f7;--pri:#2f4bff;--pri2:#e8ecff;--gold:#ffc928;--ok:#16a765;--ng:#ec4a5a;--code:#0f1330;--codeink:#e6e9ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1026;--card:#181b3b;--ink:#eef0ff;--sub:#9aa1d4;--line:#2b2f5e;--pri:#7d90ff;--pri2:#23275a;--code:#080a1c}}
+:root[data-theme="dark"]{--bg:#0e1026;--card:#181b3b;--ink:#eef0ff;--sub:#9aa1d4;--line:#2b2f5e;--pri:#7d90ff;--pri2:#23275a;--code:#080a1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+html,body,button,textarea,input{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+textarea,input{-webkit-user-select:text;user-select:text}
+main{max-width:1120px;margin:0 auto;padding:14px 16px 90px}
+h1{font-size:26px;margin:8px 0 2px}
+.sub{color:var(--sub);margin:0 0 14px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;margin:10px 0}
+.hud b{font-size:18px}
+.bar{flex:1 1 140px;height:12px;background:var(--pri2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--gold));border-radius:99px;transition:width .7s cubic-bezier(.2,1.4,.4,1)}
+h2{font-size:18px;margin:24px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.c{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:block;transition:transform .15s,border-color .15s}
+.c:hover:not(.lock){transform:translateY(-3px) rotate(-.6deg);border-color:var(--pri)}
+.c:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.c.done{border-color:var(--ok)}.c.make{border-style:dashed;border-color:var(--gold)}.c.lock{opacity:.45;cursor:not-allowed}
+.c small{display:block;color:var(--sub)}
+.stamp{float:right;color:var(--ok);font-weight:700;animation:pop .5s}
+button.b{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 16px;background:var(--pri);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+button.b:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+button.g{background:transparent;color:var(--pri);box-shadow:none;border:2px solid var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 18px;margin:0 0 12px}
+.box p,.box ul{margin:8px 0}.box li{margin:4px 0}
+.lesson{display:grid;gap:14px}
+@media (min-width:860px){.lesson{grid-template-columns:1fr 1fr;align-items:start}.right{position:sticky;top:10px}}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 12px;overflow-x:auto;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:8px 0;-webkit-user-select:text;user-select:text}
+code{background:var(--pri2);padding:1px 6px;border-radius:5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:3px 10px}
+.edw{position:relative;height:310px;background:var(--code);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.ed,pre.hl{position:absolute;inset:0;margin:0;width:100%;height:100%;font:16px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:0;border-radius:0;tab-size:4;white-space:pre;letter-spacing:0;word-spacing:0}
+.ed{-webkit-appearance:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--gold);resize:none;overflow:auto;outline:none;z-index:1}
+pre.hl{background:none;color:var(--codeink);overflow:hidden;pointer-events:none;-webkit-user-select:none;user-select:none}
+.edw:focus-within{border-color:var(--gold)}
+.hl .m{color:#7c85b8;font-style:italic}.hl .s{color:#9be28a}.hl .p{color:#ffd166}.hl .k{color:#ff8fb1}.hl .n{color:#7fd6ff}.hl .f{color:#b9a6ff}.hl .e{color:#ffb86b}
+.hl .er{text-decoration:underline wavy #ff4d5e;text-decoration-skip-ink:none;text-underline-offset:3px;background:rgba(255,77,94,.2)}
+.errs{color:var(--ng);font-size:14px;margin:6px 0 0}
+.right.typ{position:fixed;z-index:35;background:var(--bg);padding:8px 14px;display:flex;flex-direction:column;overflow:hidden}
+.right.typ .box{margin-bottom:8px;padding:6px 14px}
+.right.typ #ms{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 14px}
+.right.typ #ms p{display:inline;margin:0}
+.right.typ #ms b::after{content:"\3000"}
+.edw.tall{height:420px}
+.right.typ .edw{flex:1;height:auto;min-height:60px}
+.right.typ .row,.right.typ #hint,.right.typ .out,.right.typ #msg,.right.typ #demo{display:none}
+#kb{position:fixed;left:0;top:0;z-index:40;display:none;align-items:center;gap:4px;overflow:hidden;height:52px;padding:6px 8px;background:var(--card);border-top:2px solid var(--line);width:100%}
+#kb.on{display:flex}
+#kb button{flex:1 1 0;min-width:0;height:40px;font:600 18px ui-monospace,Menlo,monospace;border:2px solid var(--line);border-radius:8px;background:var(--pri2);color:var(--ink);padding:0}
+#kb button.run{background:var(--pri);color:#fff;border-color:var(--pri);font-family:inherit;font-size:15px;flex:2 1 0}
+@media (max-width:700px){#kb{overflow-x:auto}#kb button{flex:0 0 auto;min-width:42px;padding:0 8px}#kb button.run{min-width:64px}}
+.out{background:var(--code);color:#9be28a;border-radius:10px;padding:10px 12px;min-height:60px;max-height:200px;overflow:auto;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+.exp{margin:8px 0;padding:10px 14px;border-radius:10px;background:var(--pri2);animation:fade .4s}
+.exp.ok{background:color-mix(in srgb,var(--ok) 22%,var(--card));animation:pop .5s}
+.shake{animation:shake .4s}
+.die{font-size:90px;line-height:1.1;text-align:center}.die.roll{animation:spin .35s linear infinite}
+.big{font-size:40px;text-align:center;font-weight:800;min-height:60px;margin:6px}
+input{font:inherit;width:110px;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.fl{position:fixed;font-weight:800;color:var(--gold);font-size:24px;pointer-events:none;animation:fly 1.1s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.35);z-index:20}
+.lvup{position:fixed;inset:0;display:grid;place-items:center;z-index:30;pointer-events:none}
+.lvup div{font-size:clamp(36px,12vw,80px);font-weight:900;color:var(--gold);text-align:center;text-shadow:0 4px 0 #14183a;animation:lv 1.8s ease-out forwards}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:25}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fly{to{transform:translateY(-80px);opacity:0}}
+@keyframes lv{0%{transform:scale(.3) rotate(-8deg);opacity:0}25%{transform:scale(1.15) rotate(3deg);opacity:1}80%{opacity:1}100%{transform:scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="kb"></div>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+/* ズーム防止 */
+["gesturestart","gesturechange","gestureend","dblclick"].forEach(e=>addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
+const LV=["Lv1 はじめの一歩","Lv2 分岐とサイコロ","Lv3 くり返し","Lv4 配列と関数","Lv5 応用編"];
+const H="#include <stdio.h>\n\nint main(void) {\n",F="    return 0;\n}";
+const sk=b=>H+b+F;
+const INC="#include <stdio.h>\n#include <stdlib.h>\n#include <time.h>\n\nint main(void) {\n";
+const pf=(f,a)=>new RegExp('printf ?\\( ?"[^"]*'+f+'[^"]*" ?, ?'+a+' ?\\) ?;');
+const L=[
+{lv:0,t:"Hello, World!",i:sk("    // ここに書く\n"),x:`<p>C言語のプログラムは<b>上から順番に</b>実行されます。最小の形がこれです。</p>
+<pre>#include &lt;stdio.h&gt;
+int main(void) {
+    printf("Hello!\\n");
+    return 0;
+}</pre><ul>
+<li><code>#include &lt;stdio.h&gt;</code> … 画面に表示する道具（printf）を借りる呪文。</li>
+<li><code>int main(void) { }</code> … プログラムのスタート地点。<b>{ } の中</b>が実行されます。</li>
+<li><code>printf("文字");</code> … 画面に文字を表示。<b>文の最後には必ず ;</b></li>
+<li><code>\\n</code> … 改行。これを付けないと次の表示が同じ行に続きます。</li>
+<li><code>return 0;</code> … 「正常に終わったよ」の合図。</li></ul>
+<p>文字は <code>" "</code>（ダブルクォーテーション）で囲みます。<b>{ } や ( ) や " " は必ずペア</b>。エディタは自動で閉じてくれます。</p>`,
+s:[{p:"<code>Hello, C!</code> と表示して改行しよう。（<code>// ここに書く</code> の行を消して書き換えてOK）",c:[[/printf ?\( ?"Hello, C!\\n" ?\) ?;/,'printf("Hello, C!\\n"); の形で書こう。最後の ; も忘れずに']],h:"printf( の次に \" で文字を囲み、最後に \\n を入れる。",a:'printf("Hello, C!\\n");'},
+{p:"2行で表示しよう。1行目は <code>こんにちは</code>、2行目は <code>C言語</code>。printf を2回使います。",c:[[/printf ?\( ?"こんにちは\\n" ?\) ?;/,'1行目の printf("こんにちは\\n"); がないよ'],[/printf ?\( ?"C言語\\n" ?\) ?;/,'2行目の printf("C言語\\n"); がないよ']],h:"printf は1回につき1つの表示。2回書けば2行出せます。",a:'printf("こんにちは\\n");\nprintf("C言語\\n");'}]},
+{lv:0,t:"変数と型",i:sk("    // ここに書く\n"),x:`<p><b>変数</b>はデータを入れる「名前付きの箱」。箱には<b>型</b>（入れられるものの種類）があります。</p>
+<table><tr><th>型</th><th>入れるもの</th><th>printf</th></tr><tr><td>int</td><td>整数 16</td><td>%d</td></tr><tr><td>double</td><td>小数 3.14</td><td>%f</td></tr><tr><td>char</td><td>1文字 'A'</td><td>%c</td></tr></table>
+<pre>int age = 16;
+printf("%d\\n", age);</pre>
+<ul><li><code>int age = 16;</code> は「int の箱 age を作って 16 を入れる」。</li>
+<li>表示は <code>%d</code> の場所に変数の中身が入る。<b>"文字", 変数</b> とカンマで渡します。</li>
+<li>1文字は <code>' '</code>（シングルクォーテーション）、文字列は <code>" "</code>。</li>
+<li>名前は英数字と _ 。数字から始めるのはNG。</li></ul>`,
+s:[{p:"<code>int</code> 型の変数 <code>age</code> に <code>16</code> を入れ、<code>%d</code> で表示しよう。",c:[[/int age ?= ?16 ?;/,"int age = 16; と書こう"],[pf("%d","age"),'printf("%d\\n", age); のように、"…" の後ろに , age を渡そう']],h:"箱を作る → printf の %d に箱の名前を渡す。",a:'int age = 16;\nprintf("%d\\n", age);'},
+{p:"<code>double pi = 3.14;</code> と <code>char c = 'A';</code> を作り、<code>%f %c</code> で一度に表示しよう。",c:[[/double pi ?= ?3\.14 ?;/,"double pi = 3.14; を書こう"],[/char c ?= ?'A' ?;/,"char c = 'A'; （シングルクォーテーション）を書こう"],[/printf ?\( ?"[^"]*%f[^"]*%c[^"]*" ?, ?pi ?, ?c ?\) ?;/,'printf("%f %c\\n", pi, c); の形で。順番は %f→pi、%c→c']],h:"% の並びと、後ろに渡す変数の並びを同じ順にする。",a:`double pi = 3.14;\nchar c = 'A';\nprintf("%f %c\\n", pi, c);`}]},
+{lv:0,t:"計算（演算子）",i:sk("    // ここに書く\n"),x:`<p>使える記号は <code>+ - * /</code> と、余りを求める <code>%</code>。</p>
+<ul><li><code>17 % 5</code> は 2（17 ÷ 5 = 3 あまり 2）。偶数判定や「n回に1回」に大活躍。</li>
+<li><b>整数どうしの割り算は小数点以下が切り捨て！</b> <code>7 / 2</code> は 3.5 ではなく <b>3</b>。</li>
+<li>小数がほしいなら、どちらかを小数にする： <code>7 / 2.0</code> は 3.5（<code>%f</code> で表示）。</li></ul>
+<pre>printf("%d\\n", 7 / 2);   // 3
+printf("%f\\n", 7 / 2.0); // 3.500000</pre><p>先に答えを予想してから実行すると、よく身につきます。</p>`,
+s:[{p:"<code>7 / 2</code> の結果を <code>%d</code> で表示しよう。（結果を予想してから実行！）",c:[[pf("%d","7 ?/ ?2"),'printf("%d\\n", 7 / 2); と書こう']],h:"整数どうしの割り算は切り捨て。",a:'printf("%d\\n", 7 / 2);'},
+{p:"<code>7 / 2.0</code> を <code>%f</code> で表示しよう。さっきとの違いを見てみよう。",c:[[pf("%f","7 ?/ ?2\\.0"),'printf("%f\\n", 7 / 2.0); と書こう']],h:"%f は小数用の書式。",a:'printf("%f\\n", 7 / 2.0);'},
+{p:"17 を 5 で割った<b>余り</b>を <code>%d</code> で表示しよう。",c:[[pf("%d","17 ?% ?5"),'printf("%d\\n", 17 % 5); と書こう']],h:"余りは % 記号。",a:'printf("%d\\n", 17 % 5);'}]},
+{lv:1,t:"if文で分岐",i:sk("    int x = 7;\n    // ここに if 文を書く\n"),x:`<p>条件によって処理を変えるのが <code>if</code>。</p>
+<pre>if (x &gt; 5) {
+    printf("big\\n");
+} else {
+    printf("small\\n");
+}</pre><ul><li>( ) の中が<b>条件</b>。当てはまれば最初の { } 、そうでなければ <code>else</code> の { } が実行されます。</li>
+<li>比較： <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>==</code>（等しい） <code>!=</code>（等しくない）</li>
+<li><b>最大の落とし穴：</b> <code>=</code> は「代入」、<code>==</code> が「等しいか比較」。if の中で = を使うとバグになります。</li></ul>`,
+s:[{p:"<code>x</code> が 5 より大きければ <code>big</code>、そうでなければ <code>small</code> と表示しよう。（x は 7 なので big が出れば正解）",c:[[/if ?\( ?x ?> ?5 ?\)/,"if (x > 5) { … } と書こう"],[/"big\\n"/,'printf("big\\n"); が必要だよ'],[/else/,"else { … } も書こう"],[/"small\\n"/,'else の中に printf("small\\n"); を書こう']],o:"big\n",h:"if (条件) { … } else { … } の形。",a:'if (x > 5) {\n    printf("big\\n");\n} else {\n    printf("small\\n");\n}'},
+{p:"<code>x = 8</code> が<b>偶数</b>なら「偶数」、違えば「奇数」と表示しよう。ヒント：2で割った余りが 0 なら偶数。",i:sk("    int x = 8;\n    // 偶数・奇数を判定\n"),c:[[/if ?\( ?x ?% ?2 ?== ?0 ?\)/,"条件は x % 2 == 0 。= が1つだけだと代入になるよ"],[/"偶数\\n"/,'printf("偶数\\n"); が必要'],[/else/,"else も使おう"],[/"奇数\\n"/,'printf("奇数\\n"); が必要']],o:"偶数\n",h:"x % 2 == 0 なら偶数。",a:'if (x % 2 == 0) {\n    printf("偶数\\n");\n} else {\n    printf("奇数\\n");\n}'}]},
+{lv:1,t:"作ってみよう！サイコロ",mk:"dice",i:INC+"    // 乱数の種 → 目を決める → 表示\n"+F,x:`<p><code>rand()</code> は大きな乱数を返す関数です。そのままでは大きすぎるので<b>余り</b>で範囲を絞ります。</p>
+<ul><li><code>rand() % 6</code> → 0〜5 のどれか</li><li>そこに <code>+ 1</code> → <b>1〜6</b>（サイコロ！）</li>
+<li><code>srand(time(NULL));</code> は「乱数の種」。これを最初に1回書かないと<b>毎回同じ目</b>が出ます。現在時刻を種にするので毎回変わります。</li>
+<li><code>rand</code>/<code>srand</code> は <code>stdlib.h</code>、<code>time</code> は <code>time.h</code> が必要（上に用意済み）。</li></ul>`,
+s:[{p:"<code>srand(time(NULL));</code> で種をまき、<code>rand() % 6 + 1</code> を <code>dice</code> に入れて <code>出目: %d</code> と表示しよう。",c:[[/srand ?\( ?time ?\( ?NULL ?\) ?\) ?;/,"srand(time(NULL)); を最初に書こう"],[/int dice ?= ?rand ?\( ?\) ?% ?6 ?\+ ?1 ?;/,"int dice = rand() % 6 + 1; と書こう"],[pf("%d","dice"),'printf("出目: %d\\n", dice); と書こう']],o:()=>"出目: "+(1+Math.floor(Math.random()*6))+"\n",h:"種 → 乱数 → 表示 の順。",a:'srand(time(NULL));\nint dice = rand() % 6 + 1;\nprintf("出目: %d\\n", dice);'}]},
+{lv:2,t:"for文（FizzBuzz）",i:sk("    // ここに for 文を書く\n"),x:`<p>決まった回数のくり返しは <code>for</code>。括弧の中は <b>3点セット</b>です。</p>
+<pre>for (int i = 1; i &lt;= 5; i++) {
+    printf("%d\\n", i);
+}</pre><ul><li><code>int i = 1</code> … 開始（最初に1回）</li><li><code>i &lt;= 5</code> … 続ける条件（真の間くり返す）</li><li><code>i++</code> … 1周ごとに i を1増やす</li></ul>
+<p>この例は i が 1,2,3,4,5 の順に入って <b>5回</b> 実行されます。i はそのままループの中で使えます。</p>`,
+s:[{p:"1 から 5 までを1行ずつ表示しよう。",c:[[/for ?\( ?int i ?= ?1 ?; ?i ?(<= ?5|< ?6) ?; ?i ?(\+\+|\+= ?1) ?\)/,"for (int i = 1; i <= 5; i++) の3点セットで"],[/printf ?\( ?"%d\\n" ?, ?i ?\) ?;/,'ループ内に printf("%d\\n", i); を書こう']],o:"1\n2\n3\n4\n5\n",h:"開始・条件・更新の3つを ; で区切る。",a:'for (int i = 1; i <= 5; i++) {\n    printf("%d\\n", i);\n}'},
+{p:"<b>FizzBuzz！</b> 1〜30 を表示。ただし 3の倍数は <code>Fizz</code>、5の倍数は <code>Buzz</code>、両方（15の倍数）は <code>FizzBuzz</code>。<b>15の判定を最初に</b>するのがコツ。",c:[[/for ?\( ?int i ?= ?1 ?; ?i ?(<= ?30|< ?31)/,"1〜30 をくり返す for を書こう"],[/i ?% ?15 ?== ?0/,"15の倍数: i % 15 == 0"],[/i ?% ?3 ?== ?0/,"3の倍数: i % 3 == 0"],[/i ?% ?5 ?== ?0/,"5の倍数: i % 5 == 0"],[/"FizzBuzz\\n"/,'"FizzBuzz\\n" を表示しよう'],[/"Fizz\\n"/,'"Fizz\\n" を表示しよう'],[/"Buzz\\n"/,'"Buzz\\n" を表示しよう'],[/else/,"else if / else でつなごう"]],o:()=>Array.from({length:30},(_,k)=>{k++;return k%15?k%3?k%5?k:"Buzz":"Fizz":"FizzBuzz"}).join("\n")+"\n",h:"if (i % 15 == 0) … else if (i % 3 == 0) … else if (i % 5 == 0) … else … の順。",a:'for (int i = 1; i <= 30; i++) {\n    if (i % 15 == 0) printf("FizzBuzz\\n");\n    else if (i % 3 == 0) printf("Fizz\\n");\n    else if (i % 5 == 0) printf("Buzz\\n");\n    else printf("%d\\n", i);\n}'}]},
+{lv:2,t:"while文",i:sk("    int sum = 0, i = 1;\n    // while で 1〜10 を足す\n"),x:`<p>回数が決まっていない時や、条件が成り立つ間続けたい時は <code>while</code>。</p>
+<pre>while (条件) {
+    くり返す処理
+}</pre><ul><li>条件が<b>真の間</b>ずっと { } を実行。最初から偽なら1回も実行しません。</li>
+<li><b>条件が変わる処理を必ず入れる</b>（i を増やす等）。忘れると<b>無限ループ</b>！</li>
+<li><code>sum += i;</code> は <code>sum = sum + i;</code> の省略形。合計を作る時の定番です。</li></ul>`,
+s:[{p:"<code>while</code> で 1〜10 を <code>sum</code> に足して、合計（55）を表示しよう。",c:[[/while ?\( ?i ?<= ?10 ?\)/,"while (i <= 10) { … } と書こう"],[/sum ?\+= ?i ?;|sum ?= ?sum ?\+ ?i ?;/,"sum += i; で足そう"],[/i ?\+\+ ?;|i ?\+= ?1 ?;|i ?= ?i ?\+ ?1 ?;/,"i を増やさないと無限ループ！ i++; を忘れずに"],[pf("%d","sum"),'ループの外で printf("%d\\n", sum); しよう']],o:"55\n",h:"足す → i を増やす、を { } の中で。表示は } の後ろ。",a:'while (i <= 10) {\n    sum += i;\n    i++;\n}\nprintf("%d\\n", sum);'}]},
+{lv:2,t:"作ってみよう！数当てゲーム",mk:"guess",i:INC+"    srand(time(NULL));\n    int ans = rand() % 100 + 1;\n    int g;\n    // ここにくり返し処理を書く\n"+F,x:`<p>1〜100 の秘密の数を当てるゲームを作ります。</p>
+<ul><li><code>scanf("%d", &amp;g);</code> … キーボードから整数を読み込んで g に入れる。<b>変数の前の &amp; を忘れない</b>（「g の住所に書いてね」という意味。後のポインタで詳しく）。</li>
+<li><code>do { … } while (条件);</code> … <b>先に1回実行</b>してから条件を調べるくり返し。「まず入力してもらう」型に最適。</li></ul>
+<pre>do {
+    scanf("%d", &amp;g);
+    if (g &lt; ans) printf("もっと大きい\\n");
+} while (g != ans);</pre><p><code>!=</code> は「等しくない」。当たるまでくり返します。</p>`,
+s:[{p:"<code>do { } while (g != ans);</code> の中で、入力を受け取り、小さければ「もっと大きい」、大きければ「もっと小さい」を表示。最後に「正解！」も出そう。",c:[[/do ?{/,"do { … } while (…); の形で"],[/scanf ?\( ?"%d" ?, ?& ?g ?\) ?;/,'scanf("%d", &g); を書こう。& を忘れずに'],[/if ?\( ?g ?< ?ans ?\)/,"g < ans の判定を書こう"],[/if ?\( ?g ?> ?ans ?\)/,"g > ans の判定を書こう"],[/} ?while ?\( ?g ?!= ?ans ?\) ?;/,"} while (g != ans); で閉じよう（最後の ; も！）"],[/"正解/,'ループの後に printf("正解！\\n"); を書こう']],o:"（下のゲームで実際に遊べるよ！）\n",h:"do { scanf → if (g < ans) → if (g > ans) } while (g != ans); その後に正解表示。",a:'do {\n    scanf("%d", &g);\n    if (g < ans) printf("もっと大きい\\n");\n    if (g > ans) printf("もっと小さい\\n");\n} while (g != ans);\nprintf("正解！\\n");'}]},
+{lv:3,t:"配列",i:sk("    // ここに書く\n"),x:`<p><b>配列</b>は同じ型の箱を横にずらっと並べたもの。</p>
+<pre>int a[3] = {10, 20, 30};
+printf("%d\\n", a[1]);</pre><ul><li><code>a[3]</code> は「int の箱が3個」。</li>
+<li>箱の番号（添字）は<b>0から</b>始まる！ <code>a[0]=10, a[1]=20, a[2]=30</code>。<code>a[3]</code> は存在しません（範囲外はバグの元）。</li>
+<li>for 文と相性抜群。<code>a[i]</code> の i を 0,1,2 と動かせば全部取り出せます。</li></ul>`,
+s:[{p:"<code>int a[3]</code> に <code>10, 20, 30</code> を入れ、2番目の値（<code>a[1]</code>）を表示しよう。",c:[[/int a ?\[ ?3? ?\] ?= ?{ ?10 ?, ?20 ?, ?30 ?} ?;/,"int a[3] = {10, 20, 30}; と書こう"],[pf("%d","a ?\\[ ?1 ?\\]"),'printf("%d\\n", a[1]); と書こう']],o:"20\n",h:"添字は0から。2番目は a[1]。",a:'int a[3] = {10, 20, 30};\nprintf("%d\\n", a[1]);'},
+{p:"for 文で <code>a[0]</code>〜<code>a[2]</code> をすべて表示しよう。",i:sk("    int a[3] = {10, 20, 30};\n    // for で全部表示\n"),c:[[/for ?\( ?int i ?= ?0 ?; ?i ?(< ?3|<= ?2) ?;/,"i は 0 から。for (int i = 0; i < 3; i++)"],[/printf ?\( ?"%d ?\\n?" ?, ?a ?\[ ?i ?\] ?\) ?;/,'ループ内で printf("%d\\n", a[i]); を書こう']],o:"10\n20\n30\n",h:"i を 0,1,2 と動かし a[i] を表示。",a:'for (int i = 0; i < 3; i++) {\n    printf("%d\\n", a[i]);\n}'}]},
+{lv:3,t:"関数",i:String.raw`#include <stdio.h>
+
+// ここに add 関数を書く
+
+int main(void) {
+    printf("%d\n", add(3, 4));
+    return 0;
+}`,x:`<p><b>関数</b>は処理に名前を付けた「部品」。何度でも呼び出せます。</p>
+<pre>int add(int a, int b) {
+    return a + b;
+}</pre><ul><li><code>int</code>（先頭） … 返す値の型。何も返さないなら <code>void</code>。</li>
+<li><code>add</code> … 関数の名前。</li><li><code>(int a, int b)</code> … 受け取る値（引数）。</li>
+<li><code>return</code> … 結果を呼び出し元に返す。</li>
+<li>関数は<b>使う場所より上</b>に書く（main の上）。</li></ul><p>呼び出すと <code>add(3, 4)</code> は 7 に置き換わります。</p>`,
+s:[{p:"<code>int add(int a, int b)</code> を作り、<code>a + b</code> を返そう。main の上に書くこと。",c:[[/int add ?\( ?int a ?, ?int b ?\) ?{/,"int add(int a, int b) { … } の形で"],[/return a ?\+ ?b ?;/,"return a + b; を書こう"]],o:"7\n",h:"引数 a, b を足して return。",a:'int add(int a, int b) {\n    return a + b;\n}'}]},
+{lv:3,t:"作ってみよう！おみくじ",mk:"omikuji",i:INC+"    // 配列を作って、乱数の添字で1つ選ぶ\n"+F,x:`<p>配列と <code>rand</code> を組み合わせます。文字列の配列は <code>const char *名前[]</code> と書きます。</p>
+<pre>const char *kuji[] = {"大吉", "中吉", "小吉", "吉", "凶"};
+printf("%s\\n", kuji[rand() % 5]);</pre><ul><li>文字列の表示は <code>%s</code>。</li><li>要素は5個で添字は 0〜4。<code>rand() % 5</code> がちょうど 0〜4 になるのが気持ちいいところ。</li></ul>`,
+s:[{p:"5つの運勢の配列 <code>kuji</code> を作り、<code>srand</code> のあと <code>kuji[rand() % 5]</code> を <code>%s</code> で表示しよう。",c:[[/char ?\* ?kuji ?\[ ?5? ?\] ?= ?{/,'const char *kuji[] = {"大吉", …}; の形で'],[/srand ?\( ?time ?\( ?NULL ?\) ?\) ?;/,"srand(time(NULL)); を忘れずに"],[/printf ?\( ?"%s\\n" ?, ?kuji ?\[ ?rand ?\( ?\) ?% ?5 ?\] ?\) ?;/,'printf("%s\\n", kuji[rand() % 5]); と書こう']],o:()=>["大吉","中吉","小吉","吉","凶"][Math.floor(Math.random()*5)]+"\n",h:"配列5個 → 添字は rand() % 5。",a:'const char *kuji[] = {"大吉", "中吉", "小吉", "吉", "凶"};\nsrand(time(NULL));\nprintf("%s\\n", kuji[rand() % 5]);'}]},
+{lv:4,t:"ポインタ",i:sk("    int x = 10;\n    // ここにポインタ p を作って x を 99 にする\n    printf(\"%d\\n\", x);\n"),x:`<p><b>ポインタ</b>は「変数の住所（メモリ上の場所）」を入れる変数です。</p>
+<ul><li><code>&amp;x</code> … x の<b>住所</b>を取り出す。</li><li><code>int *p = &amp;x;</code> … 「int の住所を入れる箱 p」に x の住所を入れる。</li>
+<li><code>*p</code> … p が指す先の<b>中身</b>。<code>*p = 99;</code> で x 自身が書き換わる！</li></ul>
+<p>家に例えると、x が家、&amp;x が住所、p が住所メモ、*p がその家の中。<code>scanf("%d", &amp;g)</code> の &amp; も「g の住所へ書き込んで」という意味でした。</p>`,
+s:[{p:"<code>int *p = &amp;x;</code> を作り、<code>*p = 99;</code> で x を書き換えよう。最後の printf は 99 を表示します。",c:[[/int ?\* ?p ?= ?& ?x ?;/,"int *p = &x; と書こう"],[/\* ?p ?= ?99 ?;/,"*p = 99; で中身を書き換えよう"]],o:"99\n",h:"p に &x を入れ、*p に 99 を代入。",a:'int *p = &x;\n*p = 99;'}]},
+{lv:4,t:"構造体",i:String.raw`#include <stdio.h>
+
+// ここに struct Hero を定義する
+
+int main(void) {
+    struct Hero h = {"Kazuma", 100};
+    printf("%s HP:%d\n", h.name, h.hp);
+    return 0;
+}`,x:`<p><b>構造体</b>は違う型のデータを1つにまとめる仕組み。ゲームのキャラのステータスなどに最適です。</p>
+<pre>struct Hero {
+    char name[20];
+    int hp;
+};</pre><ul><li><code>struct Hero</code> という新しい型を定義。<b>最後の }; のセミコロンを忘れがち</b>！</li>
+<li><code>char name[20]</code> は最大19文字の名前（文字の配列）。</li>
+<li>中身へは <code>h.name</code> のように <b>.（ドット）</b>でアクセス。</li></ul>`,
+s:[{p:"<code>struct Hero</code> を定義しよう。メンバーは <code>char name[20];</code> と <code>int hp;</code>。",c:[[/struct Hero ?{/,"struct Hero { … }; と書こう"],[/char name ?\[ ?20 ?\] ?;/,"char name[20]; を書こう"],[/int hp ?;/,"int hp; を書こう"],[/} ?;/,"}; （セミコロン）を忘れずに"]],o:"Kazuma HP:100\n",h:"struct 名前 { メンバー…; };",a:'struct Hero {\n    char name[20];\n    int hp;\n};'}]},
+{lv:4,t:"動的メモリ（malloc）",i:INC+"    // int 5個分のメモリを確保して a に入れる\n    for (int i = 0; i < 5; i++) a[i] = i * i;\n    printf(\"%d\\n\", a[4]);\n    // 最後に解放\n"+F,x:`<p>実行中に<b>必要な分だけメモリを借りる</b>のが <code>malloc</code>。借りたら<b>必ず返す（free）</b>のがルールです。</p>
+<ul><li><code>malloc(サイズ)</code> … メモリを借りて、その<b>住所</b>を返す。</li><li><code>sizeof(int)</code> … int 1個のバイト数。5個分なら <code>sizeof(int) * 5</code>。</li>
+<li>返ってきた住所はポインタに入れる： <code>int *a = malloc(...);</code> 以降は配列のように <code>a[i]</code> で使える。</li>
+<li>返し忘れると<b>メモリリーク</b>（使えないメモリが溜まる）。<code>free(a);</code> で返却。</li></ul>`,
+s:[{p:"<code>int *a</code> に <code>sizeof(int) * 5</code> バイトを確保し、最後に <code>free(a);</code> で解放しよう。（途中の for と printf は用意済み）",c:[[/int ?\* ?a ?= ?(\( ?int ?\* ?\) ?)?malloc ?\( ?sizeof ?\( ?int ?\) ?\* ?5 ?\) ?;/,"int *a = malloc(sizeof(int) * 5); と書こう。for の前に！"],[/free ?\( ?a ?\) ?;/,"最後に free(a); で返そう"]],o:"16\n",h:"確保は for より前、解放は printf より後。",a:'int *a = malloc(sizeof(int) * 5);\n/* …for と printf… */\nfree(a);'}]}
+];
+let S={sd:{},xp:0,streak:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem("clearn2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("clearn2",JSON.stringify(S))}catch(e){}};
+const lvl=()=>Math.floor(S.xp/60)+1;
+const isDone=i=>L[i].s.every((_,k)=>S.sd[i+"_"+k]);
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const hud=()=>`<div class=hud><b>Lv.${lvl()}</b><div class=bar><i style="width:${S.xp%60/60*100}%"></i></div><span>${S.xp} XP</span><span>🔥 ${S.streak}連続</span></div>`;
+function home(){$("#kb").classList.remove("on");
+ const n=L.filter((_,i)=>isDone(i)).length;
+ let h=`<h1>Cをつくって覚えよう</h1><p class=sub>自分でコードを打って学ぶ。全${L.length}レッスン（クリア ${n}）</p>`+hud()+`<div class=grid><button class="c make" id=pl>🧪 自由プログラミング<small>好きなCコードを書いて実行できる</small></button></div>`;
+ LV.forEach((nm,li)=>{h+=`<h2>${nm}</h2><div class=grid>`;
+  L.forEach((l,i)=>{if(l.lv!==li)return;const lock=i>0&&!isDone(i-1),d=isDone(i);
+   h+=`<button class="c${d?" done":""}${l.mk?" make":""}${lock?" lock":""}" data-i="${i}">${d?'<span class=stamp>✔クリア</span>':""}${l.mk?"🛠 ":""}${l.t}<small>${lock?"🔒 前のレッスンをクリア":l.mk?"作ってみよう":"ミッション "+l.s.length+"つ"}</small></button>`});
+  h+="</div>"});
+ $("#app").innerHTML=h;
+ $("#pl").onclick=play;document.querySelectorAll(".c[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>0&&!isDone(i-1)){b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400);return}open(i)});
+}
+function open(i){
+ const l=L[i];scrollTo(0,0);
+ $("#app").innerHTML=`<button class="b g" id=back>← もどる</button><div id=hh>${hud()}</div><h1>${l.t}</h1><div class=lesson><div><div class=box>${l.x}</div></div><div class=right><div class=box id=ms></div><div class=edw><pre class=hl id=hl aria-hidden=true></pre><textarea id=ed class=ed spellcheck=false autocapitalize=off autocorrect=off autocomplete=off></textarea></div><div class=errs id=errs></div><div class=row><button class=b id=run>▶ 実行してチェック</button><button class="b g" id=hb>💡ヒント</button><button class="b g" id=ab>👀答え</button><button class="b g" id=rs>↺最初から</button></div><div id=hint></div><div class=out id=co></div><div id=msg></div><div id=demo></div></div></div>`;
+ $("#back").onclick=home;setup($("#ed"));step(i,0);
+}
+function step(i,k){
+ const l=L[i],s=l.s[k];
+ $("#ms").innerHTML=`<b>ミッション ${k+1}/${l.s.length}</b><p style="margin:6px 0 0">${s.p}</p>`;
+ $("#ed").value=s.i||l.i;$("#ed")._u();$("#hint").innerHTML="";$("#msg").innerHTML="";$("#demo").innerHTML="";
+ $("#co").textContent="（実行すると結果がここに出ます）";
+ $("#run").onclick=()=>run(i,k);
+ $("#hb").onclick=()=>$("#hint").innerHTML=`<div class=exp>💡 ${s.h}</div>`;
+ $("#ab").onclick=()=>{S.streak=0;save();$("#hh").innerHTML=hud();$("#hint").innerHTML=`<div class=exp>👀 答えの例（写さず、まず意味を考えよう）<pre>${esc(s.a)}</pre></div>`};
+ $("#rs").onclick=()=>{$("#ed").value=s.i||l.i;$("#ed")._u()};
+}
+const norm=c=>c.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/.*/g,"").replace(/\s+/g," ").trim();
+function bal(c){const st=[],P={")":"(","]":"[","}":"{"};let q=null;
+ for(let i=0;i<c.length;i++){const ch=c[i];
+  if(q){if(ch==="\\")i++;else if(ch===q)q=null;continue}
+  if(ch==='"'||ch==="'"){q=ch;continue}
+  if("([{".includes(ch))st.push(ch);else if(P[ch]&&st.pop()!==P[ch])return"括弧 "+ch+" の対応がおかしいよ（開きと閉じを確認）"}
+ return q?"引用符 "+q+" が閉じていないよ":st.length?"括弧が閉じていないよ":""}
+function sim(c){
+ const V={},T={};let out="";
+ c.replace(/\b(int|double|char) (\w+) ?= ?([^;,]+);/g,(m,t,n,v)=>{T[n]=t;v=v.trim();V[n]=/^'.'$/.test(v)?v[1]:+v;return m});
+ const ev=a=>{a=a.trim();let m;if(m=a.match(/^'(.)'$/))return m[1];if(m=a.match(/^"(.*)"$/))return m[1];
+  if(/^\w+$/.test(a)&&a in V)return V[a];
+  if(!/^[\w\s+\-*/%().]*$/.test(a))return 0;
+  let int=!/\d\.\d/.test(a);
+  const e=a.replace(/[A-Za-z_]\w*/g,n=>{if(T[n]==="double")int=false;return n in V?V[n]:0});
+  let r=0;try{r=Function('"use strict";return('+e+')')()}catch(x){}
+  return int?Math.trunc(r):r};
+ c.replace(/printf ?\( ?"((?:[^"\\]|\\.)*)" ?(?:, ?([^;]*?))? ?\) ?;/g,(m,f,a)=>{
+  const args=a?a.split(","):[];let k=0;
+  out+=f.replace(/%[dfcs%]|\\n|\\t/g,x=>x==="%%"?"%":x==="\\n"?"\n":x==="\\t"?"\t":(v=>x==="%d"?String(Math.trunc(+v)):x==="%f"?(+v).toFixed(6):v)(ev(args[k++]||"0")));return m});
+ return out||"（表示するものがありません）"}
+function run(i,k){
+ $("#ed").blur();
+ const l=L[i],s=l.s[k],code=$("#ed").value.replace(/[“”]/g,'"').replace(/[‘’]/g,"'"),n=norm(code);
+ let err=bal(n)||(/int main ?\( ?(void)? ?\)/.test(n)?"":"int main(void) { … } が見つからないよ");
+ if(!err)for(const[r,h]of s.c)if(!r.test(n)){err=h;break}
+ if(err){const w=$(".edw");w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake");
+  $("#msg").innerHTML=`<div class=exp>❌ ${esc(err)}</div>`;return}
+ const o=s.o===undefined?sim(n):typeof s.o==="function"?s.o():s.o;
+ typeOut($("#co"),o);setTimeout(()=>$("#co").scrollIntoView({block:"center",behavior:"smooth"}),300);
+ const key=i+"_"+k,first=!S.sd[key],before=lvl();
+ if(first){S.sd[key]=1;S.xp+=15;S.streak++;float($("#run"),"+15 XP")}
+ save();$("#hh").innerHTML=hud();confetti(first?150:60);
+ const last=k===l.s.length-1;
+ $("#msg").innerHTML=`<div class="exp ok">⭕ 正解！ ${last?"レッスンクリア🎉":"次のミッションへ進もう"}</div><p><button class=b id=nx>${last?(i<L.length-1?"次のレッスンへ":"ホームへ"):"次のミッションへ"}</button></p>`;
+ $("#nx").onclick=()=>last?(i<L.length-1?(isDone(i)?open(i+1):home()):home()):step(i,k+1);
+ if(last&&l.mk)DEMO[l.mk]($("#demo"));
+ if(lvl()>before)levelUp();
+}
+function typeOut(el,t){el.textContent="";let n=0;const id=setInterval(()=>{n+=2;el.textContent=t.slice(0,n);el.scrollTop=1e5;if(n>=t.length)clearInterval(id)},14)}
+/* 色分け・エラー・記号キー */
+const KW=/^(int|char|void|return|if|else|for|while|do|break|continue|const|double|float|long|short|struct|typedef|sizeof|unsigned|switch|case|default)$/;
+function render(ta,hl){
+ const t=ta.value,cls=new Array(t.length).fill(""),er=new Array(t.length).fill(0),errs=lint(t);
+ const re=/(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"?)|('(?:[^'\\\n]|\\.)*'?)|(#\s*\w+)|(<\w+\.h>)|\b([A-Za-z_]\w*)\b(?= ?\()|\b(\d+\.?\d*)\b|\b([A-Za-z_]\w*)\b/g;
+ let m;
+ while((m=re.exec(t))){const a=m.index,b=a+m[0].length;let c;
+  if(m[1])c="m";else if(m[2]||m[3])c="s";else if(m[4])c="p";else if(m[5])c="s";
+  else if(m[6])c=KW.test(m[6])?"k":"f";else if(m[7])c="n";else c=KW.test(m[8])?"k":m[8]==="NULL"?"n":"";
+  if(c)for(let j=a;j<b;j++)cls[j]=c;
+  if(m[2]){const r2=/%[dfcs%]|\\./g;let q;while((q=r2.exec(m[0])))for(let j=a+q.index;j<a+q.index+q[0].length;j++)cls[j]="e"}}
+ errs.forEach(x=>{for(let j=x.a;j<x.b&&j<t.length;j++)er[j]=1});
+ let h="",pc=null;
+ for(let j=0;j<t.length;j++){const c=(cls[j]||"")+(er[j]?" er":"");
+  if(c!==pc){if(pc!==null)h+="</span>";h+=`<span class="${c}">`;pc=c}
+  h+=t[j]==="&"?"&amp;":t[j]==="<"?"&lt;":t[j]===">"?"&gt;":t[j]}
+ if(pc!==null)h+="</span>";hl.innerHTML=h+"\n";
+ const eb=$("#errs");if(eb)eb.innerHTML=errs.slice(0,3).map(x=>`⚠ ${x.l}行目: ${esc(x.msg)}`).join("<br>")}
+function lint(t){
+ const E=[],line=p=>t.slice(0,p).split("\n").length,add=(a,b,msg)=>E.push({a,b,l:line(a),msg});
+ const st=[],P={")":"(","]":"[","}":"{"};
+ for(let i=0;i<t.length;i++){const ch=t[i],nx=t[i+1];
+  if(ch==="/"&&nx==="/"){while(i<t.length&&t[i]!=="\n")i++;continue}
+  if(ch==="/"&&nx==="*"){const e=t.indexOf("*/",i+2);i=e<0?t.length:e+1;continue}
+  if(ch==='"'||ch==="'"){let j=i+1;while(j<t.length&&t[j]!==ch&&t[j]!=="\n"){if(t[j]==="\\")j++;j++}
+   if(t[j]!==ch)add(i,j,"引用符 "+ch+" が閉じていないよ");i=j;continue}
+  if("([{".includes(ch))st.push([ch,i]);
+  else if(P[ch]){const o=st.pop();if(!o||o[0]!==P[ch])add(i,i+1,"括弧 "+ch+" の対応がおかしいよ")}}
+ st.forEach(([c,i])=>add(i,i+1,"括弧 "+c+" が閉じていないよ"));
+ const code=t.replace(/\/\/.*/g,m=>" ".repeat(m.length)),cl=code.split("\n"),idx=[];let o=0,ini=false;
+ cl.forEach(s=>{idx.push(o);o+=s.length+1});
+ cl.forEach((s,n)=>{
+  const tr=s.trim();if(!tr||tr[0]==="#")return;
+  if(/=\s*\{$/.test(tr)){ini=true;return}
+  if(ini){if(tr[0]==="}")ini=false;else return}
+  let nx="";for(let k=n+1;k<cl.length;k++)if(cl[k].trim()){nx=cl[k].trim();break}
+  const end=idx[n]+s.trimEnd().length;
+  if(/[\w"')\]]$/.test(tr)&&!/^(if|else|for|while|do|switch|case|default)\b/.test(tr)&&!/^struct\s+\w+$/.test(tr)&&!/^(const\s+)?(unsigned\s+)?(int|void|char|double|float|long)\s+\**\w+\s*\([^=]*\)$/.test(tr)&&nx[0]!=="{"&&!/^[+\-*/%&|?:,.=<>]/.test(nx)&&!/\*\/$/.test(tr))add(end-1,end,"; が足りないかも");
+  const m2=tr.match(/\b(if|while)\s*\((.*)\)/);
+  if(m2){const mm=/(^|[^=!<>])=(?!=)/.exec(m2[2]);if(mm){const p=idx[n]+s.indexOf(m2[0])+m2[0].indexOf(m2[2])+mm.index+mm[1].length;add(p,p+1,"= は代入。比べるなら == だよ")}}});
+ [["printf|scanf","stdio"],["rand|srand|malloc|free","stdlib"],["time","time"]].forEach(([w,h])=>{
+  if(!new RegExp("#include\\s*<"+h+"\\.h>").test(t)){const m=new RegExp("\\b("+w+")\\s*\\(").exec(code);if(m)add(m.index,m.index+m[1].length,"#include <"+h+".h> が必要かも")}});
+ return E.sort((a,b)=>a.a-b.a)}
+const KEYS=["{","}","(",")","[","]",'"',"'",";","\\n","\\","=","+","-","*","/","%","&","<",">","!",",","#","|","."];
+function kbInit(ta){
+ const kb=$("#kb"),v=window.visualViewport;
+ const place=()=>{kb.style.top=((v?v.offsetTop+v.height:innerHeight)-52)+"px";kb.style.left=(v?v.offsetLeft:0)+"px";kb.style.width=(v?v.width:innerWidth)+"px"};
+ const fit=()=>{const w=$(".edw"),ms=$("#ms");if(!w||!ms||!kb.classList.contains("on"))return;
+  const r=$(".right"),vw=v?v.width:innerWidth,wide=vw>=860;
+  r.classList.add("typ");r.style.top=(v?v.offsetTop:0)+"px";r.style.height=((v?v.height:innerHeight)-52)+"px";r.style.left=(v?v.offsetLeft:0)+(wide?vw/2:0)+"px";r.style.width=(wide?vw/2:vw)+"px"};
+ if(!kb.dataset.i){kb.dataset.i=1;
+  kb.innerHTML=`<button class=run data-k=RUN>▶実行</button><button data-k=TAB>Tab</button>`+KEYS.map(k=>`<button data-k="${k.replace(/"/g,"&quot;")}">${k.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</button>`).join("");
+  kb.onmousedown=e=>e.preventDefault();
+  kb.onclick=e=>{const b=e.target.closest("button"),t=$("#ed");if(!b||!t)return;const k=b.dataset.k;if(k==="RUN")$("#run").click();else t._t(k==="TAB"?"    ":k)};
+  if(v){v.addEventListener("resize",()=>{if(kb.classList.contains("on")){place();setTimeout(fit,50)}});v.addEventListener("scroll",()=>{if(kb.classList.contains("on")){place();fit()}})}}
+ ta.addEventListener("focus",()=>{kb.classList.add("on");place();fit();setTimeout(()=>{place();fit()},350)});
+ ta.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==ta){kb.classList.remove("on");const w=$(".edw"),r=$(".right");if(w)w.style.height="";if(r){r.classList.remove("typ");r.removeAttribute("style")}}},150))}
+/* エディタ：括弧・引用符の自動補完 */
+function setup(ta){
+ const hl=$("#hl"),upd=()=>{render(ta,hl);hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft};
+ const typeKey=d=>{ta.focus();const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
+  if(")]}\"'".includes(d)&&s===en&&v[en]===d){ta.setSelectionRange(s+1,s+1);return}
+  let txt=d,cur=d.length;if(PR[d]){const sel=v.slice(s,en);txt=d+sel+PR[d];cur=1+sel.length}
+  ta.setRangeText(txt,s,en,"end");ta.setSelectionRange(s+cur,s+cur);upd()};
+ const PR={"(":")","[":"]","{":"}",'"':'"',"'":"'"};
+ ta.addEventListener("beforeinput",e=>{
+  const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value,t=e.inputType;let d=e.data;
+  const ins=(txt,cur)=>{e.preventDefault();ta.setRangeText(txt,s,en,"end");ta.setSelectionRange(s+cur,s+cur);upd()};
+  if(t==="insertText"&&d&&d.length===1){
+   d=({"“":'"',"”":'"',"‘":"'","’":"'"})[d]||d;
+   if(")]}\"'".includes(d)&&s===en&&v[en]===d){e.preventDefault();ta.setSelectionRange(s+1,s+1);return}
+   if(PR[d]){const sel=v.slice(s,en);ins(d+sel+PR[d],1+sel.length);return}
+   if(d!==e.data)ins(d,1)
+  }else if(t==="insertLineBreak"||t==="insertParagraph"){
+   const ind=v.slice(v.lastIndexOf("\n",s-1)+1,s).match(/^ */)[0];
+   if(v[s-1]==="{"&&v[en]==="}")ins("\n"+ind+"    \n"+ind,ind.length+5);
+   else if(v[s-1]==="{")ins("\n"+ind+"    ",ind.length+5);
+   else ins("\n"+ind,ind.length+1)
+  }else if(t==="deleteContentBackward"&&s===en&&s>0){
+   if(PR[v[s-1]]&&v[s]===PR[v[s-1]]){e.preventDefault();ta.setRangeText("",s-1,s+1,"end");upd()}
+  }
+ });
+ ta.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();ta.setRangeText("    ",ta.selectionStart,ta.selectionEnd,"end");upd()}});
+ ta.addEventListener("input",upd);ta.addEventListener("scroll",()=>{hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft});
+ ta._u=upd;ta._t=typeKey;kbInit(ta);upd()
+}
+const DEMO={
+dice(el){
+ el.innerHTML=`<div class=box><div class=die id=die>⚀</div><p class=out id=dout>作ったサイコロを振ってみよう！</p><div class=row><button class=b id=roll>🎲 振る！</button></div></div>`;
+ let hist=[],busy=false;
+ $("#roll").onclick=()=>{if(busy)return;busy=true;const d=$("#die");d.classList.add("roll");
+  const t=setInterval(()=>d.textContent=String.fromCharCode(0x2680+Math.floor(Math.random()*6)),70);
+  setTimeout(()=>{clearInterval(t);d.classList.remove("roll");const r=Math.floor(Math.random()*6)+1;
+   d.textContent=String.fromCharCode(0x267f+r);d.style.animation="pop .5s";setTimeout(()=>d.style.animation="",500);
+   hist.push(r);$("#dout").textContent=`rand() % 6 + 1 = ${r}\n履歴: ${hist.slice(-12).join(" ")}`;
+   if(r===6){confetti(140);float(d,"6！")}busy=false},900)};
+},
+guess(el){
+ let ans,cnt;const init=()=>{ans=Math.floor(Math.random()*100)+1;cnt=0};init();
+ el.innerHTML=`<div class=box><p>1〜100の数を当てよう！</p><input id=gi type=number min=1 max=100 inputmode=numeric> <button class=b id=gb>予想する</button><p class=big id=gm>？</p><div class=out id=gl></div></div>`;
+ const go=()=>{const g=+$("#gi").value;if(!g)return;cnt++;const m=$("#gm");let s;
+  if(g<ans)s="⬆ もっと大きい";else if(g>ans)s="⬇ もっと小さい";
+  else{s=`🎉 正解！${cnt}回`;confetti(220);init()}
+  m.textContent=s;m.style.animation="pop .4s";setTimeout(()=>m.style.animation="",400);
+  $("#gl").textContent+=`${g} → ${s}\n`;$("#gl").scrollTop=1e5;$("#gi").value=""};
+ $("#gb").onclick=go;$("#gi").onkeydown=e=>{if(e.key==="Enter")go()};
+},
+omikuji(el){
+ el.innerHTML=`<div class=box><p class=big id=ok>？</p><div class=row><button class=b id=ob>⛩ 引く！</button></div></div>`;
+ const K=["大吉","中吉","小吉","吉","凶"];let busy=false;
+ $("#ob").onclick=()=>{if(busy)return;busy=true;const e=$("#ok");let n=0;
+  const t=setInterval(()=>{e.textContent=K[Math.floor(Math.random()*5)];if(++n>12){clearInterval(t);
+   const r=Math.floor(Math.random()*5);e.textContent=K[r];e.style.animation="pop .5s";setTimeout(()=>e.style.animation="",500);
+   if(r===0)confetti(200);busy=false}},80)};
+}};
+/* effects */
+const cv=$("#cv"),cx=cv.getContext("2d");let P=[],raf=0;
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener("resize",size);
+function confetti(n=120,x=innerWidth/2,y=innerHeight/3){
+ const C=["#ffc928","#2f4bff","#ff5d73","#16a765","#7fd6ff","#c58bff"];
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*9;
+  P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,w:6+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6,vr:Math.random()*.4-.2,c:C[i%6],l:1})}
+ if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);
+ P=P.filter(p=>p.l>0&&p.y<cv.height+20);
+ P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.vx*=.99;p.r+=p.vr;p.l-=.006;
+  cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});
+ raf=P.length?requestAnimationFrame(tick):0}
+function float(el,t){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="fl";d.textContent=t;
+ d.style.left=r.left+r.width/2-30+"px";d.style.top=r.top+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}
+function levelUp(){const d=document.createElement("div");d.className="lvup";d.innerHTML=`<div>LEVEL UP!<br>Lv.${lvl()}</div>`;
+ document.body.appendChild(d);confetti(260);setTimeout(()=>d.remove(),1800)}
+/* ===== 簡易C実行エンジン ===== */
+function cRun(src,inp){
+ let out="";
+ try{run();return{out}}catch(e){return{out,err:e instanceof RangeError?"再帰が深すぎます":(e.message||String(e))}}
+ function run(){
+  let steps=0,depth=0,i=0;const FN={},G={m:new Map(),p:null},T=[],BI={};
+  const O=s=>{out+=s;if(out.length>30000)throw new Error("出力が多すぎます")};
+  const tick=()=>{if(++steps>3e6)throw new Error("実行が長すぎます（無限ループ？）")};
+  const un=s=>s.replace(/\\(.)/g,(m,c)=>({n:"\n",t:"\t","0":"\0"})[c]??c);
+  const re=/\s+|\/\/.*|\/\*[\s\S]*?\*\/|#.*|(\d+\.\d*|\.\d+|\d+)|([A-Za-z_]\w*)|"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|(\+\+|--|\+=|-=|\*=|\/=|%=|==|!=|<=|>=|&&|\|\||[-+*\/%=<>!&|?:;,.(){}\[\]])/y;
+  let p=0,ln=1;
+  while(p<src.length){re.lastIndex=p;const m=re.exec(src);if(!m)throw new Error(ln+"行目: 解釈できない文字 "+src[p]);p=re.lastIndex;
+   if(m[1])T.push({k:"n",v:+m[1],d:m[1].includes("."),l:ln});else if(m[2])T.push({k:"i",v:m[2],l:ln});
+   else if(m[3]!==undefined)T.push({k:"s",v:un(m[3]),l:ln});else if(m[4]!==undefined)T.push({k:"c",v:un(m[4]).charCodeAt(0),l:ln});
+   else if(m[5])T.push({k:"o",v:m[5],l:ln});
+   ln+=(m[0].match(/\n/g)||[]).length}
+  const fail=m=>{const t=T[i]||T[i-1];throw new Error((t?t.l+"行目付近: ":"")+m)};
+  const isO=v=>T[i]&&T[i].k==="o"&&T[i].v===v;
+  const eat=v=>isO(v)&&(i++,true);
+  const need=v=>{if(!eat(v))fail("「"+v+"」が必要です")};
+  const nx=()=>T[i++];
+  const TY=/^(int|char|double|float|long|short|unsigned|signed|void|const|size_t)$/;
+  const isTy=()=>T[i]&&T[i].k==="i"&&TY.test(T[i].v);
+  const ptype=()=>{let d=false;while(isTy()){const v=nx().v;if(v==="double"||v==="float")d=true}while(eat("*"));return d?"d":"i"};
+  const conv=(t,v)=>t==="i"&&typeof v==="number"?Math.trunc(v):v;
+  const look=(e,n,l)=>{for(;e;e=e.p)if(e.m.has(n))return e.m.get(n);throw new Error(l+"行目: 変数 "+n+" が宣言されていません")};
+  const ar=(op,x,y,d)=>{let r;if(op==="+")r=x+y;else if(op==="-")r=x-y;else if(op==="*")r=x*y;else{if(y===0&&!d)throw new Error("0で割っています");r=op==="/"?(d?x/y:Math.trunc(x/y)):x%y}return d?r:r|0};
+  const chk=(a,k)=>{if(!Array.isArray(a)&&typeof a!=="string")throw new Error("配列ではない値に [ ] を使いました");if(!(k>=0&&k<a.length))throw new Error("配列の範囲外です（添字 "+k+"、要素数 "+a.length+"）")};
+  const fmt=(f,a)=>{let k=0;return f.replace(/%([-0 +]*)(\d*)(?:\.(\d+))?(?:ll|l|h)?([dioufFcsxX%])/g,(m,fl,w,pr,c)=>{
+   if(c==="%")return"%";const v=k<a.length?a[k]:0;k++;let s;
+   if(c==="d"||c==="i"||c==="u")s=String(Math.trunc(+v));else if(c==="f"||c==="F")s=(+v).toFixed(pr===undefined?6:+pr);
+   else if(c==="c")s=typeof v==="number"?String.fromCharCode(v):String(v);else if(c==="s")s=String(v);
+   else if(c==="x")s=(+v>>>0).toString(16);else if(c==="X")s=(+v>>>0).toString(16).toUpperCase();else s=(+v).toString(8);
+   if(w&&s.length<+w)s=fl.includes("-")?s.padEnd(+w):(fl.includes("0")&&"difuF".includes(c)?s.padStart(+w,"0"):s.padStart(+w));
+   return s})};
+  const inT=(inp||"").split(/\s+/).filter(Boolean);
+  Object.assign(BI,{
+   printf:a=>{O(fmt(String(a[0]),a.slice(1)));return 0},
+   scanf:a=>{let n=0;for(const m of String(a[0]).matchAll(/%(?:ll|l)?([dfcsiu])/g)){const r=a[1+n];if(!r||!r.set)throw new Error("scanf には &変数 を渡してね");
+    if(!inT.length)throw new Error("入力が足りません。左の「入力」欄に値を空白区切りで入れてね");
+    const v=inT.shift();if(m[1]==="s")throw new Error("scanf の %s は未対応です");
+    if(m[1]==="c")r.set(v.charCodeAt(0));else{const x=m[1]==="f"?parseFloat(v):parseInt(v);if(isNaN(x))throw new Error("入力 "+v+" を数として読めません");r.set(x)}n++}return n},
+   rand:()=>Math.floor(Math.random()*32768),srand:()=>0,time:()=>Math.floor(Date.now()/1000),
+   abs:a=>Math.abs(a[0]),fabs:a=>Math.abs(a[0]),sqrt:a=>Math.sqrt(a[0]),pow:a=>Math.pow(a[0],a[1]),sin:a=>Math.sin(a[0]),cos:a=>Math.cos(a[0]),floor:a=>Math.floor(a[0]),ceil:a=>Math.ceil(a[0]),
+   strlen:a=>String(a[0]).length,free:()=>0,putchar:a=>{O(String.fromCharCode(a[0]));return a[0]},puts:a=>{O(a[0]+"\n");return 0},
+   malloc:a=>{const r=new Array(Math.max(1,Math.floor(a[0]/4))).fill(0);r.ty="i";return r}});
+  const callF=(n,args,l)=>{
+   if(FN[n]){const f=FN[n];if(args.length!==f.ps.length)throw new Error(l+"行目: "+n+" の引数の数が違います");
+    tick();if(++depth>3000)throw new Error("再帰が深すぎます");
+    const env={m:new Map(),p:G};f.ps.forEach((q,k)=>env.m.set(q.n,{v:conv(q.ty,args[k]),ty:q.ty}));
+    const r=f.body(env);depth--;return r&&r.t==="r"?conv(f.rt,r.v):0}
+   if(BI[n])return BI[n](args);
+   throw new Error(l+"行目: 関数 "+n+" が見つかりません")};
+  const CMP={"==":(x,y)=>x===y,"!=":(x,y)=>x!==y,"<":(x,y)=>x<y,">":(x,y)=>x>y,"<=":(x,y)=>x<=y,">=":(x,y)=>x>=y};
+  const dd=(a,b,e)=>a.ty(e)==="d"||b.ty(e)==="d";
+  const mk=(op,a,b)=>op==="||"?{f:e=>a.f(e)?1:b.f(e)?1:0,ty:()=>"i"}:op==="&&"?{f:e=>a.f(e)&&b.f(e)?1:0,ty:()=>"i"}:CMP[op]?{f:e=>CMP[op](a.f(e),b.f(e))?1:0,ty:()=>"i"}:{f:e=>ar(op,a.f(e),b.f(e),dd(a,b,e)),ty:e=>dd(a,b,e)?"d":"i"};
+  const LV=[["||"],["&&"],["==","!="],["<",">","<=",">="],["+","-"],["*","/","%"]];
+  function pBin(l){if(l===LV.length)return pUn();let a=pBin(l+1);while(T[i]&&T[i].k==="o"&&LV[l].includes(T[i].v)){const op=nx().v,b=pBin(l+1);a=mk(op,a,b)}return a}
+  function pExpr(){return pAssign()}
+  function pAssign(){
+   const a=pTern();
+   if(T[i]&&T[i].k==="o"&&/^(=|\+=|-=|\*=|\/=|%=)$/.test(T[i].v)){const op=nx().v,b=pAssign();if(!a.ref)fail("ここには代入できません");
+    return{f:e=>{const r=a.ref(e);let v=b.f(e);if(op!=="=")v=ar(op[0],r.get(),v,dd(a,b,e));r.set(v);return r.get()},ty:a.ty}}
+   return a}
+  function pTern(){const c=pBin(0);if(!eat("?"))return c;const a=pAssign();need(":");const b=pAssign();return{f:e=>c.f(e)?a.f(e):b.f(e),ty:e=>c.f(e)?a.ty(e):b.ty(e)}}
+  function pUn(){
+   if(eat("-")){const a=pUn();return{f:e=>-a.f(e),ty:a.ty}}
+   if(eat("+"))return pUn();
+   if(eat("!")){const a=pUn();return{f:e=>a.f(e)?0:1,ty:()=>"i"}}
+   if(eat("&")){const a=pUn();if(!a.ref)fail("& は変数に付けてね");return{f:e=>a.ref(e),ty:()=>"i"}}
+   if(eat("*")){const a=pUn();const r=e=>{const q=a.f(e);return Array.isArray(q)?{get:()=>q[0],set:v=>{q[0]=v}}:q};return{f:e=>r(e).get(),ty:()=>"i",ref:r}}
+   if(isO("++")||isO("--")){const op=nx().v,a=pUn();return{f:e=>{const r=a.ref(e),v=r.get()+(op==="++"?1:-1);r.set(v);return r.get()},ty:a.ty}}
+   if(isO("(")&&T[i+1]&&T[i+1].k==="i"&&TY.test(T[i+1].v)){i++;const t=ptype();need(")");const a=pUn();return t==="d"?{f:a.f,ty:()=>"d"}:{f:e=>Math.trunc(a.f(e)),ty:()=>"i"}}
+   return pPost()}
+  function pPost(){
+   let a=pPrim();
+   for(;;){
+    if(eat("[")){const ix=pExpr();need("]");const b=a;
+     a={f:e=>{const arr=b.f(e),k=ix.f(e);chk(arr,k);return typeof arr==="string"?arr.charCodeAt(k):arr[k]},ty:e=>{const arr=b.f(e);return(arr&&arr.ty)||"i"},
+      ref:e=>{const arr=b.f(e),k=ix.f(e);chk(arr,k);return{get:()=>arr[k],set:v=>{arr[k]=conv(arr.ty||"i",v)}}}}}
+    else if(isO("++")||isO("--")){const op=nx().v,b=a;if(!b.ref)fail("++ / -- は変数に使ってね");a={f:e=>{const r=b.ref(e),v=r.get();r.set(v+(op==="++"?1:-1));return v},ty:b.ty}}
+    else break}
+   return a}
+  function pPrim(){
+   const t=nx();if(!t)fail("式が途中で終わっています");
+   if(t.k==="n"){const v=t.v,d=t.d?"d":"i";return{f:()=>v,ty:()=>d}}
+   if(t.k==="c"){const v=t.v;return{f:()=>v,ty:()=>"i"}}
+   if(t.k==="s"){const v=t.v;return{f:()=>v,ty:()=>"i"}}
+   if(t.k==="i"){const n=t.v;
+    if(n==="NULL")return{f:()=>0,ty:()=>"i"};
+    if(n==="sizeof"){need("(");let sz=4,sx=null;if(isTy()){const d=T[i].v;ptype();sz=/double|long/.test(d)?8:d==="char"?1:4}else sx=pExpr();need(")");
+     return{f:e=>{if(!sx)return sz;const v=sx.f(e);return Array.isArray(v)?v.length*(v.ty==="d"?8:4):4},ty:()=>"i"}}
+    if(isO("(")){i++;const a=[];if(!isO(")")){do a.push(pAssign());while(eat(","))}need(")");
+     return{f:e=>callF(n,a.map(x=>x.f(e)),t.l),ty:()=>FN[n]?FN[n].rt:/^(sqrt|pow|sin|cos|fabs)$/.test(n)?"d":"i"}}
+    return{f:e=>look(e,n,t.l).v,ty:e=>look(e,n,t.l).ty,ref:e=>{const c=look(e,n,t.l);return{get:()=>c.v,set:v=>{c.v=conv(c.ty,v)}}}}}
+   if(t.v==="("){const e=pExpr();need(")");return e}
+   i--;fail("予期しない記号 "+t.v)}
+  function pInit(){need("{");const xs=[];while(!isO("}")){xs.push(isO("{")?pInit():pAssign());if(!eat(","))break}need("}");return{f:e=>xs.map(x=>x.f(e)),ty:()=>"i"}}
+  function pDecl(){
+   const ty=ptype(),ds=[];
+   do{while(eat("*"));const nm=nx();if(!nm||nm.k!=="i")fail("変数名が必要です");
+    const dims=[];while(eat("[")){dims.push(isO("]")?null:pExpr());need("]")}
+    let init=null;if(eat("="))init=isO("{")?pInit():pAssign();
+    ds.push({n:nm.v,dims,init})}while(eat(","));
+   need(";");
+   return e=>{for(const d of ds)e.m.set(d.n,mkCell(d,ty,e))}}
+  function mkCell(d,ty,e){
+   if(d.dims.length){const sz=d.dims.map(x=>x?x.f(e):null);
+    const build=k=>{const a=sz[k]===null?[]:k===sz.length-1?new Array(sz[k]).fill(0):Array.from({length:sz[k]},()=>build(k+1));a.ty=ty;return a};
+    if(d.init){const v=d.init.f(e);if(typeof v==="string")return{v,ty:"i"};
+     const a=v.map(x=>typeof x==="number"?conv(ty,x):x);if(sz[0]!==null)while(a.length<sz[0])a.push(0);a.ty=ty;return{v:a,ty}}
+    return{v:build(0),ty}}
+   return{v:d.init?conv(ty,d.init.f(e)):0,ty}}
+  function pStmt(){
+   const t=T[i];if(!t)fail("文が途中で終わっています（} が足りないかも）");
+   if(eat("{")){const b=[];while(!isO("}")){if(!T[i])fail("} が足りません");b.push(pStmt())}i++;
+    return env=>{const n={m:new Map(),p:env};for(const s of b){const r=s(n);if(r)return r}}}
+   if(eat(";"))return()=>{};
+   if(isTy())return pDecl();
+   if(t.k==="i"){const w=t.v;
+    if(w==="if"){i++;need("(");const c=pExpr();need(")");const a=pStmt();let b=null;if(T[i]&&T[i].k==="i"&&T[i].v==="else"){i++;b=pStmt()}return e=>c.f(e)?a(e):b?b(e):undefined}
+    if(w==="while"){i++;need("(");const c=pExpr();need(")");const b=pStmt();return e=>{while(c.f(e)){tick();const r=b(e);if(r){if(r.t==="b")break;if(r.t==="r")return r}}}}
+    if(w==="do"){i++;const b=pStmt();if(!(T[i]&&T[i].v==="while"))fail("do の後に while が必要です");i++;need("(");const c=pExpr();need(")");need(";");
+     return e=>{do{tick();const r=b(e);if(r){if(r.t==="b")break;if(r.t==="r")return r}}while(c.f(e))}}
+    if(w==="for"){i++;need("(");let init=null;if(isTy())init=pDecl();else{if(!isO(";")){const x=pExpr();init=e=>{x.f(e)}}need(";")}
+     const c=isO(";")?null:pExpr();need(";");const u=isO(")")?null:pExpr();need(")");const b=pStmt();
+     return e=>{const n={m:new Map(),p:e};if(init)init(n);while(!c||c.f(n)){tick();const r=b(n);if(r){if(r.t==="b")break;if(r.t==="r")return r}if(u)u.f(n)}}}
+    if(w==="return"){i++;let x=null;if(!isO(";"))x=pExpr();need(";");return e=>({t:"r",v:x?x.f(e):0})}
+    if(w==="break"){i++;need(";");return()=>({t:"b"})}
+    if(w==="continue"){i++;need(";");return()=>({t:"c"})}
+    if(/^(struct|typedef|enum|union|switch)$/.test(w))fail(w+" はこの自由実行ではまだ使えません")}
+   const x=pExpr();need(";");return e=>{x.f(e)}}
+  const GI=[];
+  while(i<T.length){
+   const t=T[i];
+   if(t.k==="i"&&/^(struct|typedef|enum|union)$/.test(t.v))fail(t.v+" はこの自由実行ではまだ使えません");
+   if(!isTy())fail("関数または変数の宣言が必要です");
+   const st=i,ty=ptype(),nm=nx();
+   if(nm&&nm.k==="i"&&isO("(")){i++;const ps=[];
+    if(!isO(")")){do{if(isTy()&&T[i].v==="void"&&T[i+1]&&T[i+1].v===")"){i++;break}const pt=ptype(),pn=nx();if(!pn||pn.k!=="i")fail("引数名が必要です");while(eat("[")){if(!isO("]"))pExpr();need("]")}ps.push({n:pn.v,ty:pt})}while(eat(","))}
+    need(")");FN[nm.v]={ps,rt:ty,body:pStmt()}}
+   else{i=st;GI.push(pDecl())}}
+  GI.forEach(d=>d(G));
+  if(!FN.main)throw new Error("int main(void) { … } が見つかりません");
+  callF("main",[],0)}
+}
+/* ===== 自由プログラミング ===== */
+const SMP=[
+["🎲 サイコロ5回",String.raw`#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+int main(void) {
+    srand(time(NULL));
+    for (int i = 0; i < 5; i++) {
+        printf("%d ", rand() % 6 + 1);
+    }
+    printf("\n");
+    return 0;
+}`],
+["九九の表",String.raw`#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 9; i++) {
+        for (int j = 1; j <= 9; j++) {
+            printf("%3d", i * j);
+        }
+        printf("\n");
+    }
+    return 0;
+}`],
+["素数 1〜50",String.raw`#include <stdio.h>
+
+int is_prime(int n) {
+    if (n < 2) return 0;
+    for (int i = 2; i * i <= n; i++) {
+        if (n % i == 0) return 0;
+    }
+    return 1;
+}
+
+int main(void) {
+    for (int n = 1; n <= 50; n++) {
+        if (is_prime(n)) printf("%d ", n);
+    }
+    printf("\n");
+    return 0;
+}`],
+["足し算（入力あり）",String.raw`#include <stdio.h>
+
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d + %d = %d\n", a, b, a + b);
+    return 0;
+}`]];
+function play(){
+ scrollTo(0,0);let saved="";try{saved=localStorage.getItem("clearn2code")||""}catch(e){}
+ $("#app").innerHTML=`<button class="b g" id=back>← もどる</button><div id=hh>${hud()}</div><h1>🧪 自由プログラミング</h1><div class=lesson><div><div class=box><b>サンプルを読み込む</b><div class=row id=smp></div><p><b>入力</b>（scanf で読む値を空白区切りで）</p><input id=inp style="width:100%" placeholder="例: 3 4" autocapitalize=off autocorrect=off><p style="font-size:14px;color:var(--sub)">対応：変数・if / for / while / do・配列・関数・printf / scanf・rand / srand・ポインタ（&amp; と *）・malloc。未対応：構造体・switch・文字列関数の多く。</p></div></div><div class=right><div class=box id=ms><b>自由に書いて ▶ 実行</b></div><div class="edw tall"><pre class=hl id=hl aria-hidden=true></pre><textarea id=ed class=ed spellcheck=false autocapitalize=off autocorrect=off autocomplete=off></textarea></div><div class=errs id=errs></div><div class=row><button class=b id=run>▶ 実行</button><button class="b g" id=cl>🗑 まっさらにする</button></div><div class=out id=co>（実行すると結果がここに出ます）</div></div></div>`;
+ $("#back").onclick=home;const ed=$("#ed");setup(ed);
+ ed.value=saved||SMP[0][1];ed._u();
+ $("#smp").innerHTML=SMP.map((s,k)=>`<button class="b g" data-k=${k}>${s[0]}</button>`).join("");
+ $("#smp").onclick=e=>{const b=e.target.closest("button");if(!b)return;ed.value=SMP[+b.dataset.k][1];ed._u()};
+ $("#cl").onclick=()=>{ed.value="#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}";ed._u()};
+ $("#run").onclick=()=>{ed.blur();try{localStorage.setItem("clearn2code",ed.value)}catch(e){}
+  const r=cRun(ed.value.replace(/[“”]/g,'"').replace(/[‘’]/g,"'"),$("#inp").value),co=$("#co");
+  co.textContent=(r.out+(r.err?(r.out&&!r.out.endsWith("\n")?"\n":"")+"⚠ "+r.err:""))||"（出力なし）";
+  co.style.color=r.err?"#ff8a95":"";if(!r.err)confetti(40);
+  setTimeout(()=>co.scrollIntoView({block:"center",behavior:"smooth"}),200)};
+}
+
+home();
+</script>
+</body>
+</html>
